@@ -23,7 +23,7 @@ export default function App() {
   const [isXTurn, setIsXTurn] = useState(true);
 
   function handleSquareOnClick(index) {
-    if (board[index] === '') {
+    if (winningSide === '' && board[index] === '') {
       let copyBoard = [...board];
       copyBoard[index] = isXTurn ? 'X' : 'O';
       setBoard(copyBoard);
@@ -34,30 +34,41 @@ export default function App() {
   function handleRestart() {
     setBoard(Array(9).fill(''));
     setIsXTurn(true);
+    setWinningSide('');
   }
 
   useEffect(() => {
     for (let i = 0; i < winningState.length; i++) {
       const [x, y, z] = winningState[i];
       if (board[x] !== '' && board[x] === board[y] && board[y] === board[z]) {
-        setWinningSide(board[winningState[i][0]]);
+        setWinningSide(board[x]);
         break;
       }
     }
   }, [board]);
 
   return (
-    <div className="min-h-screen flex flex-cols items-center p-6">
+    <div className="min-h-screen flex flex-col items-center pt-20 gap-6">
+      <p className="font-bold text-xl">
+        {winningSide ? `Player ${winningSide} wins!` : isXTurn ? "Player X's turn" : "Player O's turn"}
+      </p>
       <div className="grid grid-cols-3">
         {[...Array(9).fill(0)].map((_, index) => (
           <button
-            className="bg-gray border-solid"
-            onClick={handleSquareOnClick}
+            key={index}
+            className="btn-lg p-5 bg-gray-200 border hover:bg-gray-300 hover:cursor-pointer w-20 h-20 font-bold"
+            onClick={() => handleSquareOnClick(index)}
           >
             {board[index]}
           </button>
         ))}
       </div>
+      <button 
+        className="btn-lg bg-blue-300 rounded-2xl font-bold p-6 shadow-xl border-2 w-40 h-20 hover:bg-blue-400 hover:cursor-pointer"
+        onClick={handleRestart}
+      >
+        Restart
+      </button>
     </div>
   );
 }
